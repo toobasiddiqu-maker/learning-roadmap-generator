@@ -10,6 +10,9 @@ level = st.selectbox("Current Knowledge Level", ["Beginner", "Intermediate", "Ha
 duration = st.selectbox("Learning Duration", ["1 month", "2 months", "3 months", "6 months"])
 daily_hours = st.selectbox("Daily Study Hours", ["1 hour", "2 hours", "3 hours", "4 hours"])
 
+if "roadmap" not in st.session_state:
+    st.session_state.roadmap = ""
+
 def generate_roadmap(skill, level, duration, daily_hours):
     client = Groq(api_key=st.secrets["GROQ_API_KEY"])
     prompt = f"""
@@ -41,5 +44,13 @@ if st.button("Generate My Roadmap"):
         st.warning("Please enter a skill name first.")
     else:
         with st.spinner("Creating your roadmap..."):
-            roadmap = generate_roadmap(skill, level, duration, daily_hours)
-        st.markdown(roadmap)
+            st.session_state.roadmap = generate_roadmap(skill, level, duration, daily_hours)
+
+if st.session_state.roadmap:
+    st.markdown(st.session_state.roadmap)
+    st.download_button(
+        label="Download My Roadmap",
+        data=st.session_state.roadmap,
+        file_name="my-learning-roadmap.txt",
+        mime="text/plain"
+    )
